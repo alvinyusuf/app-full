@@ -16,7 +16,7 @@ datasource db {
 
 model User {
   id_user          Int    @id @default(autoincrement())
-  nama_user        String @db.VarChar(200)
+  nama_user        String @unique @db.VarChar(200)
 
   @@map("tbl_user")
 }
@@ -32,7 +32,7 @@ model Category {
 
 model Product {
   id_produk       Int      @id @default(autoincrement())
-  kategori        Category @relation(fields: [id_kategori], references: [id_kategori])
+  kategori        Category @relation(fields: [id_kategori], references: [id_kategori], onDelete: Cascade, onUpdate: Cascade)
   id_kategori     Int
   nama_produk     String   @db.VarChar(200)
   kode_produk     String   @db.VarChar(50)
@@ -47,7 +47,7 @@ model Product {
 
 model Stock {
   id_stok        Int   @id @default(autoincrement())
-  product       Product  @relation(fields: [id_produk], references: [id_produk])
+  product       Product  @relation(fields: [id_produk], references: [id_produk], onDelete: Cascade, onUpdate: Cascade)
   id_produk      Int
   jumlah_barang  Int
   tgl_update     DateTime @default(now())
