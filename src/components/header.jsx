@@ -35,8 +35,8 @@ const handleLogout = async () => {
             </a>
           </li>
           <li>
-            <a href="/stock" className="hover:underline">
-              Stock
+            <a href="/download" className="hover:underline">
+              Download
             </a>
           </li>
         </ul>

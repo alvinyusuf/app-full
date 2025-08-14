@@ -179,7 +179,7 @@ export default function CategoryPage() {
                   id="nama_kategori"
                   value={formData?.nama_kategori || ""}
                   onChange={handleChange}
-                  readOnly={!isEditing}
+                  disabled={!isEditing}
                   className="input w-full"
                 />
               </div>
