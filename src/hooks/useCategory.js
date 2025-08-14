@@ -1,7 +1,8 @@
-import useLogin from "./useAuth";
+import { useState } from "react";
+import useAuth from "./useAuth";
 
 export default function useCategory() {
-  const { fetchWithAuth } = useLogin();
+  const { fetchWithAuth } = useAuth();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -50,5 +51,75 @@ export default function useCategory() {
     }
   };
 
-  return { createCategory, getCategories };
+  const getCategoryById = async (id) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetchWithAuth(`/api/categories/${id}`);
+      return response.data;
+    } catch (error) {
+      setError(error.message || 'Failed to fetch category');
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateCategory = async (id, payload) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetchWithAuth(`/api/categories/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.success) {
+        setError(response.message || 'Failed to update category');
+        throw new Error(response.message || 'Failed to update category');
+      }
+
+      setCategories((prev) =>
+        prev.map((category) =>
+          category.id_kategori === id ? response.data : category
+        )
+      );
+      return response.data;
+    } catch (error) {
+      setError(error.message || 'Failed to update category');
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteCategory = async (id) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetchWithAuth(`/api/categories/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.success) {
+        setError(response.message || 'Failed to delete category');
+        throw new Error(response.message || 'Failed to delete category');
+      }
+
+      setCategories((prev) => prev.filter((category) => category.id_kategori !== id));
+    } catch (error) {
+      setError(error.message || 'Failed to delete category');
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { createCategory, getCategories, getCategoryById, updateCategory, deleteCategory };
 }
