@@ -1,11 +1,11 @@
 'use client';
 
-import useLogin from "@/hooks/useAuth";
+import useAuth from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LoginPage() {
-  const { login } = useLogin();
+  const { login } = useAuth();
   const [namaUser, setNamaUser] = useState("");
   const router = useRouter();
   
@@ -28,6 +28,7 @@ export default function LoginPage() {
           <input type="text" placeholder="Nama User" value={namaUser} onChange={(e) => setNamaUser(e.target.value)} className="input input-bordered w-full" />
           <button type="submit" className="btn btn-primary w-full">Login</button>
         </form>
+        <p className="text-center text-sm text-gray-400">Don't have an account? <a href="/register" className="text-blue-500 hover:underline">Register</a></p>
       </div>
     </div>
   )
