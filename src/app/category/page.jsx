@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import useCategory from "@/hooks/useCategory";
 import DataTable from "react-data-table-component";
 
@@ -24,6 +24,9 @@ export default function CategoryPage() {
 
   const [newCategoryName, setNewCategoryName] = useState("");
 
+  const [filterText, setFilterText] = useState("");
+  const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -38,6 +41,12 @@ export default function CategoryPage() {
     };
     fetchData();
   }, []);
+
+  const filteredCategories = categories.filter(
+    cat =>
+      cat.nama_kategori &&
+      cat.nama_kategori.toLowerCase().includes(filterText.toLowerCase())
+  );
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -111,6 +120,30 @@ export default function CategoryPage() {
     }
   };
 
+  const SubHeaderComponent = useMemo(() => {
+    const handleClear = () => {
+      if (filterText) {
+        setResetPaginationToggle(!resetPaginationToggle);
+        setFilterText("");
+      }
+    };
+
+    return (
+        <div className="flex gap-2 mb-2">
+          <input
+            type="text"
+            placeholder="Search kategori"
+            value={filterText}
+            onChange={(e) => setFilterText(e.target.value)}
+            className="input"
+          />
+          <button className="btn btn-secondary" onClick={handleClear}>
+            Clear
+          </button>
+        </div>
+      );
+    }, [filterText, resetPaginationToggle]);
+
   const columns = [
     { name: "No", selector: (row, index) => index + 1, width: "60px" },
     {
@@ -156,12 +189,15 @@ export default function CategoryPage() {
       <div className="w-1/2 rounded">
         <DataTable
           columns={columns}
-          data={categories}
+          data={filteredCategories}
           pagination
+          paginationResetDefaultPage={resetPaginationToggle}
           highlightOnHover
           pointerOnHover
           responsive
           fixedHeader
+          subHeader
+          subHeaderComponent={SubHeaderComponent}
         />
       </div>
 

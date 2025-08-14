@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DataTable from "react-data-table-component";
 import useProduct from "@/hooks/useProduct";
 import useCategory from "@/hooks/useCategory";
@@ -55,6 +55,9 @@ export default function ProductPage() {
     tgl_register: new Date().toISOString().split("T")[0],
   });
 
+  const [filterText, setFilterText] = useState("");
+  const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -80,6 +83,12 @@ export default function ProductPage() {
     };
     fetchData();
   }, []);
+
+  const filteredProducts = products.filter(
+    prod =>
+      prod.nama_produk &&
+      prod.nama_produk.toLowerCase().includes(filterText.toLowerCase())
+  );
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -255,6 +264,30 @@ export default function ProductPage() {
     }
   };
 
+  const SubHeaderComponent = useMemo(() => {
+    const handleClear = () => {
+      if (filterText) {
+        setResetPaginationToggle(!resetPaginationToggle);
+        setFilterText("");
+      }
+    };
+
+    return (
+        <div className="flex gap-2 mb-2">
+          <input
+            type="text"
+            placeholder="Search kategori"
+            value={filterText}
+            onChange={(e) => setFilterText(e.target.value)}
+            className="input"
+          />
+          <button className="btn btn-secondary" onClick={handleClear}>
+            Clear
+          </button>
+        </div>
+      );
+    }, [filterText, resetPaginationToggle]);
+
   const columns = [
     { name: "No", selector: (row, index) => index + 1, width: "60px" },
     {
@@ -317,7 +350,7 @@ export default function ProductPage() {
     {
       name: "Aksi",
       cell: (row) => (
-        <div className="flex gap-2">
+        <div className="flex flex-col p-1 gap-1">
           <button
             className="btn btn-warning rounded-xl"
             onClick={() => handleEdit(row.id_produk)}
@@ -353,7 +386,7 @@ export default function ProductPage() {
         }
 
         return (
-          <div className="flex gap-2">
+          <div className="flex flex-col py-1 gap-1">
             <button
               className="btn btn-warning rounded-xl"
               onClick={() => handleEditStock(stock.id_stok)}
@@ -386,15 +419,18 @@ export default function ProductPage() {
         </button>
       </div>
 
-      <div className="w-5/6 rounded">
+      <div className="w-full rounded">
         <DataTable
           columns={columns}
-          data={products}
+          data={filteredProducts}
           pagination
+          paginationResetDefaultPage={resetPaginationToggle}
           highlightOnHover
           pointerOnHover
           responsive
           fixedHeader
+          subHeader
+          subHeaderComponent={SubHeaderComponent}
         />
       </div>
 
