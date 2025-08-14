@@ -23,9 +23,7 @@ export async function POST(request) {
     );
   }
 
-  const token = jwt.sign({ id: user.id_user }, process.env.JWT_SECRET, {
-    expiresIn: "1d"
-  });
+  const token = jwt.sign({ id: user.id_user }, process.env.JWT_SECRET);
 
   return NextResponse.json(
     {
@@ -37,5 +35,5 @@ export async function POST(request) {
     {
       status: 200,
     }
-  );
+  )
 }
