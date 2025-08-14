@@ -1,4 +1,4 @@
-import useLogin from "./useLogin";
+import useLogin from "./useAuth";
 
 export default function useCategory() {
   const { fetchWithAuth } = useLogin();

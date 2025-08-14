@@ -25,7 +25,7 @@ export async function POST(request) {
 
   const token = jwt.sign({ id: user.id_user }, process.env.JWT_SECRET);
 
-  return NextResponse.json(
+  const response = NextResponse.json(
     {
       success: true,
       message: "Login successfully",
@@ -35,5 +35,13 @@ export async function POST(request) {
     {
       status: 200,
     }
-  )
+  );
+
+  response.cookies.set('token', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  });
+
+  return response;
 }

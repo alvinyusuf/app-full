@@ -1,14 +1,14 @@
 'use client';
 
-import useLogin from "@/hooks/useLogin";
+import useLogin from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function LoginPage() {
-  const { login, token } = useLogin();
+  const { login } = useLogin();
   const [namaUser, setNamaUser] = useState("");
   const router = useRouter();
-
+  
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
@@ -19,12 +19,6 @@ export default function LoginPage() {
       console.error('Login failed', error);
     }
   }
-
-  useEffect(() => {
-    if (token) {
-      router.push('/product');
-    }
-  }, [token, router]);
 
   return (
     <div className="flex items-center justify-center h-screen">
