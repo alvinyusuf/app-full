@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
 import useProduct from "@/hooks/useProduct";
 import useCategory from "@/hooks/useCategory";
+import useStock from "@/hooks/useStock";
 
 export default function ProductPage() {
   const { getCategories } = useCategory();
@@ -14,8 +15,12 @@ export default function ProductPage() {
     updateProduct,
     deleteProduct,
   } = useProduct();
+  const { createStock, getStocks, getStockById, updateStock, deleteStock } =
+    useStock();
+
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [stocks, setStocks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -24,6 +29,23 @@ export default function ProductPage() {
 
   const [modalData, setModalData] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+
+  const [stockModalOpen, setStockModalOpen] = useState(false);
+  const [currentProductId, setCurrentProductId] = useState(null);
+  const [currentStockId, setCurrentStockId] = useState(null);
+  const [stockForm, setStockForm] = useState({
+    id_produk: currentProductId,
+    jumlah_barang: 0,
+    tgl_update: new Date().toISOString().split("T")[0],
+  });
+
+  const [editStockModalOpen, setEditStockModalOpen] = useState(false);
+  const [currentEditStockId, setCurrentEditStockId] = useState(null);
+  const [editStockForm, setEditStockForm] = useState({
+    id_produk: null,
+    jumlah_barang: 0,
+    tgl_update: new Date().toISOString().split("T")[0],
+  });
 
   const [form, setForm] = useState({
     id_kategori: "",
@@ -39,8 +61,10 @@ export default function ProductPage() {
       try {
         const data = await getProducts();
         const categoryData = await getCategories();
+        const stockData = await getStocks();
         setProducts(data);
         setCategories(categoryData);
+        setStocks(stockData);
         setForm({
           id_kategori: categoryData[0]?.id_kategori || "",
           nama_produk: "",
@@ -147,6 +171,90 @@ export default function ProductPage() {
     }
   };
 
+  const handleCreateStock = async (e) => {
+    e.preventDefault();
+
+    if (!currentProductId) {
+      alert("Produk tidak ditemukan");
+      return;
+    }
+
+    if (!stockForm.jumlah_barang || stockForm.jumlah_barang <= 0) {
+      alert("Jumlah barang harus lebih dari 0");
+      return;
+    }
+
+    try {
+      const payload = {
+        id_produk: currentProductId,
+        jumlah_barang: stockForm.jumlah_barang,
+        tgl_update: stockForm.tgl_update,
+      };
+
+      const newStock = await createStock(payload);
+
+      setStocks((prev) => [...prev, newStock]);
+
+      setStockForm({
+        id_produk: currentProductId,
+        jumlah_barang: 0,
+        tgl_update: new Date().toISOString().split("T")[0],
+      });
+      setStockModalOpen(false);
+    } catch (error) {
+      console.error("Error creating stock:", error);
+      alert(error.message || "Failed to create stock");
+    }
+  };
+
+  const handleEditStock = async (stockId) => {
+    try {
+      const stockData = await getStockById(stockId);
+      setCurrentEditStockId(stockId);
+      setEditStockForm({
+        id_produk: stockData.id_produk,
+        jumlah_barang: stockData.jumlah_barang,
+        tgl_update: stockData.tgl_update,
+      });
+      setEditStockModalOpen(true);
+    } catch (err) {
+      console.error("Error fetching stock:", err);
+    }
+  };
+
+  const handleSaveStock = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await updateStock(currentEditStockId, editStockForm);
+
+      setStocks((prev) =>
+        prev.map((s) => (s.id_stok === response.id_stok ? response : s))
+      );
+
+      setEditStockModalOpen(false);
+    } catch (err) {
+      console.error("Gagal update stok:", err);
+      setError(err.message || "Gagal update stok");
+      alert(err.message || "Gagal update stok");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteStock = async (id) => {
+    if (!confirm("Yakin mau hapus stok ini?")) return;
+
+    try {
+      await deleteStock(parseInt(id));
+      setStocks(stocks.filter((stock) => stock.id_stok !== id));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const columns = [
     { name: "No", selector: (row, index) => index + 1, width: "60px" },
     {
@@ -191,6 +299,22 @@ export default function ProductPage() {
       sortable: true,
     },
     {
+      name: "Stok",
+      selector: (row) => {
+        const stock = stocks.find((s) => s.id_produk === row.id_produk);
+        return stock ? stock.jumlah_barang : 0;
+      },
+      sortable: true,
+    },
+    {
+      name: "Tanggal Update Stok",
+      selector: (row) => {
+        const stock = stocks.find((s) => s.id_produk === row.id_produk);
+        return stock ? new Date(stock.tgl_update).toLocaleDateString() : "-";
+      },
+      sortable: true,
+    },
+    {
       name: "Aksi",
       cell: (row) => (
         <div className="flex gap-2">
@@ -208,6 +332,43 @@ export default function ProductPage() {
           </button>
         </div>
       ),
+    },
+    {
+      name: "Aksi Stok",
+      cell: (row) => {
+        const stock = stocks.find((s) => s.id_produk === row.id_produk);
+
+        if (!stock) {
+          return (
+            <button
+              className="btn btn-primary rounded-xl"
+              onClick={() => {
+                setCurrentProductId(row.id_produk);
+                setStockModalOpen(true);
+              }}
+            >
+              Buat Stok
+            </button>
+          );
+        }
+
+        return (
+          <div className="flex gap-2">
+            <button
+              className="btn btn-warning rounded-xl"
+              onClick={() => handleEditStock(stock.id_stok)}
+            >
+              Edit
+            </button>
+            <button
+              className="btn btn-error rounded-xl"
+              onClick={() => handleDeleteStock(stock.id_stok)}
+            >
+              Hapus
+            </button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -480,6 +641,146 @@ export default function ProductPage() {
           </form>
         </div>
       </dialog>
+      {stockModalOpen && (
+        <dialog className="modal" open>
+          <div className="modal-box space-y-4">
+            <h3 className="font-bold text-lg">Tambah Stok</h3>
+            <form onSubmit={handleCreateStock} className="space-y-2">
+              <div className="flex gap-x-2">
+                <label htmlFor="nama_produk" className="label w-1/4">
+                  Nama Produk
+                </label>
+                <input
+                  type="text"
+                  id="nama_produk"
+                  value={
+                    products.find((p) => p.id_produk === currentProductId)
+                      ?.nama_produk || ""
+                  }
+                  className="input w-3/4"
+                  disabled
+                />
+              </div>
+              <div className="flex gap-x-2">
+                <label htmlFor="jumlah_barang" className="label w-1/4">
+                  Jumlah Barang
+                </label>
+                <input
+                  type="text"
+                  id="jumlah_barang"
+                  value={stockForm.jumlah_barang}
+                  onChange={(e) =>
+                    setStockForm({
+                      ...stockForm,
+                      jumlah_barang: parseInt(e.target.value),
+                    })
+                  }
+                  className="input w-3/4"
+                />
+              </div>
+              <div className="flex gap-x-2">
+                <label htmlFor="tgl_update" className="label w-1/4">
+                  Tanggal Update
+                </label>
+                <input
+                  type="date"
+                  id="tgl_update"
+                  value={stockForm.tgl_update}
+                  onChange={(e) =>
+                    setStockForm({ ...stockForm, tgl_update: e.target.value })
+                  }
+                  className="input w-3/4"
+                />
+              </div>
+              <div className="modal-action">
+                <button className="btn btn-primary rounded-xl">Simpan</button>
+                <button
+                  type="button"
+                  className="btn btn-neutral rounded-xl"
+                  onClick={() => setStockModalOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
+            </form>
+          </div>
+        </dialog>
+      )}
+      {editStockModalOpen && (
+        <dialog className="modal" open>
+          <div className="modal-box space-y-4">
+            <h3 className="font-bold text-lg">Edit Stok</h3>
+            <form onSubmit={handleSaveStock} className="space-y-2">
+              <div className="flex gap-x-2">
+                <label htmlFor="nama_produk" className="label w-1/4">
+                  Nama Produk
+                </label>
+                <input
+                  type="text"
+                  id="nama_produk"
+                  value={
+                    products.find(
+                      (p) => p.id_produk === editStockForm.id_produk
+                    )?.nama_produk || ""
+                  }
+                  className="input w-3/4"
+                  disabled
+                />
+              </div>
+              <div className="flex gap-x-2">
+                <label htmlFor="jumlah_barang" className="label w-1/4">
+                  Jumlah Barang
+                </label>
+                <input
+                  type="number"
+                  id="jumlah_barang"
+                  value={editStockForm.jumlah_barang}
+                  onChange={(e) =>
+                    setEditStockForm({
+                      ...editStockForm,
+                      jumlah_barang: parseInt(e.target.value),
+                    })
+                  }
+                  className="input w-3/4"
+                />
+              </div>
+              <div className="flex gap-x-2">
+                <label htmlFor="tgl_update" className="label w-1/4">
+                  Tanggal Update
+                </label>
+                <input
+                  type="date"
+                  id="tgl_update"
+                  value={
+                    editStockForm.tgl_update
+                      ? new Date(editStockForm.tgl_update)
+                          .toISOString()
+                          .split("T")[0]
+                      : ""
+                  }
+                  onChange={(e) =>
+                    setEditStockForm({
+                      ...editStockForm,
+                      tgl_update: e.target.value,
+                    })
+                  }
+                  className="input w-3/4"
+                />
+              </div>
+              <div className="modal-action">
+                <button className="btn btn-primary rounded-xl">Simpan</button>
+                <button
+                  type="button"
+                  className="btn btn-neutral rounded-xl"
+                  onClick={() => setEditStockModalOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
+            </form>
+          </div>
+        </dialog>
+      )}
     </div>
   );
 }
