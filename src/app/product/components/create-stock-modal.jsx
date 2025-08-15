@@ -10,7 +10,7 @@ export default function CreateStockModal({
   setStocks,
 }) {
   const { createStock } = useStock();
-  
+
   const [stockForm, setStockForm] = useState({
     id_produk: currentProductId,
     jumlah_barang: 0,

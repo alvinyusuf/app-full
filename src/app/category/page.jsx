@@ -10,7 +10,7 @@ import EditCategoryModal from "./components/edit-category-modal";
 
 export default function CategoryPage() {
   const { getCategories, getCategoryById } = useCategory();
-  
+
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);

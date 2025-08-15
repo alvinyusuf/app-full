@@ -1,9 +1,13 @@
 import { useState } from "react";
 import useProduct from "@/hooks/useProduct";
 
-export default function CreateProductModal({ categories, products, setProducts }) {
+export default function CreateProductModal({
+  categories,
+  products,
+  setProducts,
+}) {
   const { createProduct } = useProduct();
-  
+
   const [form, setForm] = useState({
     id_kategori: categories[0]?.id_kategori || "",
     nama_produk: "",
@@ -14,7 +18,7 @@ export default function CreateProductModal({ categories, products, setProducts }
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    
+
     if (!form.nama_produk.trim()) {
       alert("Nama produk tidak boleh kosong");
       return;
@@ -71,10 +75,7 @@ export default function CreateProductModal({ categories, products, setProducts }
               }
             >
               {categories.map((category) => (
-                <option
-                  key={category.id_kategori}
-                  value={category.id_kategori}
-                >
+                <option key={category.id_kategori} value={category.id_kategori}>
                   {category.nama_kategori}
                 </option>
               ))}

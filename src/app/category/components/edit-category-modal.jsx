@@ -79,9 +79,7 @@ export default function EditCategoryModal({
                 value={formData?.nama_kategori || ""}
                 onChange={handleChange}
                 disabled={!isEditing}
-                className={`input w-full ${
-                  !isEditing ? "input-disabled" : ""
-                }`}
+                className={`input w-full ${!isEditing ? "input-disabled" : ""}`}
                 placeholder="Masukkan nama kategori"
               />
             </div>
@@ -92,7 +90,7 @@ export default function EditCategoryModal({
             <span className="ml-2">Loading detail...</span>
           </div>
         )}
-        
+
         <div className="modal-action">
           {isEditing ? (
             <>
@@ -118,10 +116,7 @@ export default function EditCategoryModal({
               Edit
             </button>
           )}
-          <button
-            className="btn btn-neutral rounded-xl"
-            onClick={handleClose}
-          >
+          <button className="btn btn-neutral rounded-xl" onClick={handleClose}>
             Close
           </button>
         </div>

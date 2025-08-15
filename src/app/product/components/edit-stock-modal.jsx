@@ -12,7 +12,7 @@ export default function EditStockModal({
   const { getStockById, updateStock } = useStock();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  
+
   const [editStockForm, setEditStockForm] = useState({
     id_produk: null,
     jumlah_barang: 0,
@@ -75,9 +75,8 @@ export default function EditStockModal({
               type="text"
               id="nama_produk"
               value={
-                products.find(
-                  (p) => p.id_produk === editStockForm.id_produk
-                )?.nama_produk || ""
+                products.find((p) => p.id_produk === editStockForm.id_produk)
+                  ?.nama_produk || ""
               }
               className="input w-3/4"
               disabled
@@ -124,10 +123,7 @@ export default function EditStockModal({
             />
           </div>
           <div className="modal-action">
-            <button 
-              className="btn btn-primary rounded-xl"
-              disabled={loading}
-            >
+            <button className="btn btn-primary rounded-xl" disabled={loading}>
               {loading ? "Saving..." : "Simpan"}
             </button>
             <button

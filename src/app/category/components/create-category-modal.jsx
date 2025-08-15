@@ -7,7 +7,7 @@ export default function CreateCategoryModal({ categories, setCategories }) {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    
+
     if (!newCategoryName.trim()) {
       alert("Nama kategori tidak boleh kosong");
       return;
@@ -51,8 +51,8 @@ export default function CreateCategoryModal({ categories, setCategories }) {
             />
           </div>
           <div className="modal-action">
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn btn-primary rounded-xl"
               disabled={!newCategoryName.trim()}
             >
