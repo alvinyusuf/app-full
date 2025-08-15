@@ -1,2 +1,6 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+.rdt_Pagination select {
+  @apply bg-gray-800 text-white border border-gray-600 rounded;
+}

@@ -5,6 +5,8 @@ import DataTable from "react-data-table-component";
 import useProduct from "@/hooks/useProduct";
 import useCategory from "@/hooks/useCategory";
 import useStock from "@/hooks/useStock";
+import { customStyles } from "@/components/datatable-style";
+import Loading from "@/components/loading";
 
 export default function ProductPage() {
   const { getCategories } = useCategory();
@@ -405,7 +407,7 @@ export default function ProductPage() {
     },
   ];
 
-  if (loading) return <p>Loading products...</p>;
+  if (loading) return <Loading />;
   if (error) return <p>Error: {error}</p>;
 
   return (
@@ -419,7 +421,7 @@ export default function ProductPage() {
         </button>
       </div>
 
-      <div className="w-full rounded">
+      <div className="w-full">
         <DataTable
           columns={columns}
           data={filteredProducts}
@@ -431,6 +433,8 @@ export default function ProductPage() {
           fixedHeader
           subHeader
           subHeaderComponent={SubHeaderComponent}
+          theme="dark"
+          customStyles={customStyles}
         />
       </div>
 

@@ -3,6 +3,9 @@
 import { useEffect, useState, useMemo } from "react";
 import useCategory from "@/hooks/useCategory";
 import DataTable from "react-data-table-component";
+import { customStyles } from "@/components/datatable-style";
+import Loading from "@/components/loading";
+import Error from "@/components/error";
 
 export default function CategoryPage() {
   const {
@@ -172,8 +175,9 @@ export default function CategoryPage() {
     },
   ];
 
-  if (loading) return <p>Loading categories...</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (loading) return <Loading />;
+  // if (error) return <p>Error: {error}</p>;
+  if (error) return <Error message={error} />;
 
   return (
     <div className="flex flex-col justify-center items-center gap-y-2 p-10">
@@ -186,7 +190,7 @@ export default function CategoryPage() {
         </button>
       </div>
 
-      <div className="w-1/2 rounded">
+      <div className="w-1/2">
         <DataTable
           columns={columns}
           data={filteredCategories}
@@ -198,6 +202,8 @@ export default function CategoryPage() {
           fixedHeader
           subHeader
           subHeaderComponent={SubHeaderComponent}
+          theme="dark"
+          customStyles={customStyles}
         />
       </div>
 
