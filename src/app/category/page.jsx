@@ -48,8 +48,8 @@ export default function CategoryPage() {
   if (error) return <Error message={error} />;
 
   return (
-    <div className="flex flex-col justify-center items-center gap-y-2 p-10">
-      <div className="flex justify-end w-1/2">
+    <div className="flex flex-col justify-center items-center gap-y-2 px-2 py-10 md:p-10">
+      <div className="flex justify-end w-full md:w-1/2">
         <button
           className="btn btn-primary rounded-xl"
           onClick={() => document.getElementById("tambah_kategori").showModal()}
@@ -58,7 +58,7 @@ export default function CategoryPage() {
         </button>
       </div>
 
-      <div className="w-1/2">
+      <div className="w-full md:w-1/2">
         <CategoryTable
           categories={categories}
           setCategories={setCategories}

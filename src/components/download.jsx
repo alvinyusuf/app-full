@@ -11,7 +11,7 @@ export function DownloadExcel() {
       });
   };
 
-  return <button className="btn btn-ghost rounded-xl" onClick={handleDownload}>Download Excel</button>;
+  return <button className="btn btn-ghost rounded-xl w-full" onClick={handleDownload}>Download Excel</button>;
 }
 
 export function DownloadPDF() {
@@ -34,5 +34,5 @@ export function DownloadPDF() {
     setTimeout(() => window.URL.revokeObjectURL(url), 1000);
   };
 
-  return <button className="btn btn-ghost rounded-xl" onClick={handleDownload}>Download PDF</button>;
+  return <button className="btn btn-ghost rounded-xl w-full" onClick={handleDownload}>Download PDF</button>;
 }

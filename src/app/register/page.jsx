@@ -22,7 +22,7 @@ export default function RegisterPage() {
 
   return (
     <div className="flex items-center justify-center h-screen">
-      <div className="flex flex-col gap-y-6 bg-slate-700 p-8 rounded-lg shadow-md w-1/3">
+      <div className="flex flex-col gap-y-6 bg-slate-700 p-8 rounded-lg shadow-md w-4/5 md:w-1/3">
         <h1 className="text-2xl font-bold text-center">Register</h1>
         <form onSubmit={handleRegister} className="flex flex-col gap-y-2">
           <input type="text" placeholder="Nama User" value={namaUser} onChange={(e) => setNamaUser(e.target.value)} className="input input-bordered w-full" />
