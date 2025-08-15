@@ -18,7 +18,7 @@ export default function Error({ message = "Terjadi kesalahan" }) {
           </h4>
           <button
             onClick={handleRefresh}
-            className="inline-block rounded-lg border border-white px-6 py-2 text-base font-semibold text-white transition hover:bg-white hover:text-primary"
+            className="btn btn-neutral rounded-xl hover:bg-base-100"
           >
             Refresh
           </button>

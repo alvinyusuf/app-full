@@ -7,6 +7,7 @@ import useCategory from "@/hooks/useCategory";
 import useStock from "@/hooks/useStock";
 import { customStyles } from "@/components/datatable-style";
 import Loading from "@/components/loading";
+import Error from "@/components/error";
 
 export default function ProductPage() {
   const { getCategories } = useCategory();
@@ -408,7 +409,7 @@ export default function ProductPage() {
   ];
 
   if (loading) return <Loading />;
-  if (error) return <p>Error: {error}</p>;
+  if (error) return <Error message={error} />;
 
   return (
     <div className="flex flex-col justify-center items-center gap-y-2 p-10">
