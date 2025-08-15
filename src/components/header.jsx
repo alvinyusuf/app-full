@@ -1,23 +1,28 @@
 'use client'
 
-import { useAuth } from "@/hooks/useAuth";
-import useLogin from "@/hooks/useAuth";
 import { UserRound } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import React from "react";
+import { DownloadExcel, DownloadPDF } from "./download";
+import useAuth from "@/hooks/useAuth";
+import Link from "next/link";
 
 export default function Header() {
-  const { logout } = useLogin();
+  const { logout } = useAuth();
   const router = useRouter();
+  const pathname = usePathname(); // hook buat dapetin path saat ini
 
-const handleLogout = async () => {
-  try {
-    await logout();
-    router.push('/login');
-  } catch (err) {
-    console.error('Logout failed', err);
-  }
-};
+  const handleLogout = async () => {
+    try {
+      await logout();
+      router.push('/login');
+    } catch (err) {
+      console.error('Logout failed', err);
+    }
+  };
+
+  // helper buat check active
+  const isActive = (path) => pathname === path;
 
   return (
     <div className="flex items-center justify-between p-4 bg-gray-800 text-white">
@@ -25,19 +30,28 @@ const handleLogout = async () => {
       <nav>
         <ul className="flex space-x-4">
           <li>
-            <a href="/category" className="hover:underline">
-              Category
-            </a>
+            <Link href="/category">
+              <button
+                className={`btn rounded-xl ${isActive("/category") ? "btn-neutral" : "btn-ghost"}`}
+              >
+                Category
+              </button>
+            </Link>
           </li>
           <li>
-            <a href="/product" className="hover:underline">
-              Product
-            </a>
+            <Link href="/product">
+              <button
+                className={`btn rounded-xl ${isActive("/product") ? "btn-neutral" : "btn-ghost"}`}
+              >
+                Product
+              </button>
+            </Link>
           </li>
           <li>
-            <a href="/download" className="hover:underline">
-              Download
-            </a>
+            <DownloadExcel />
+          </li>
+          <li>
+            <DownloadPDF />
           </li>
         </ul>
       </nav>
@@ -50,9 +64,7 @@ const handleLogout = async () => {
           className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm"
         >
           <li>
-            <button
-              onClick={handleLogout}
-            >
+            <button onClick={handleLogout}>
               Logout
             </button>
           </li>
